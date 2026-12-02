@@ -41,11 +41,11 @@ python smart_table_quick_analysing_hub.py -h
 
 ## Features
 
-Latest release: [v1.16.12 — Refined themes and text wrapping](https://github.com/StellarStar255/stellar_smart_table_quick_analysing_hub/releases/tag/v1.16.12).
+Latest release: [v1.16.13 — Keep the window open after closing the last document](https://github.com/StellarStar255/stellar_smart_table_quick_analysing_hub/releases/tag/v1.16.13).
 
 - **Themes and control skins**: View → Appearance offers Follow system plus Deep blue, Night purple, Amber, Midnight, Light and Pink, with muted surfaces, subtle selections and coordinated controls. Combine any theme with Standard, Rounded or Compact controls. Changes apply immediately across document windows and dialogs, and are remembered at restart. Compact mode reduces row spacing while respecting zoom. Formula hints, reference colors and Python syntax adapt to the background; workbook cell fills, data and undo history are preserved. 中文入口：视图 → 外观 → 主题 / 控件皮肤。
-- **Independent spreadsheet windows**: Open several files at once using the file picker, drag and drop, or command-line paths. Each document keeps its own edits, undo history, filters and previews. The Window Navigator lists all open documents; click to switch, close a selected window, or use Float Navigator / Dock Navigator. Reopen a hidden navigator from View → Window Navigator. Opening the same file again activates its existing window.
-  - The embedded navigator has its own resizable sidebar beside the table. Each row shows a filename and its folder to distinguish identically named workbooks; hover for the full path. Use the top-right arrows to float/dock or hide the sidebar, and the bottom close button to close the selected document.
+- **Independent spreadsheet windows**: Open several files at once using the file picker, drag and drop, or command-line paths. Each document keeps its own edits, undo history, filters and previews. The Window Navigator lists all open documents; click to switch, close a selected document, or use Float Navigator / Dock Navigator. Reopen a hidden navigator from View → Window Navigator. Opening the same file again activates its existing window.
+  - The embedded navigator has its own resizable sidebar beside the table. Each row shows a filename and its folder to distinguish identically named workbooks; hover for the full path. Use the top-right arrows to float/dock or hide the sidebar, and the bottom close button to close the selected document. After closing the last document, use New or Open in the same window.
 - **Image and video columns**: Right-click a column header and choose "Set as Image Column" to preview local images or videos (including mixed columns). Videos have play/pause and seek controls; double-click to open a separate viewer. Relative paths resolve from the spreadsheet folder. Video format support depends on the available media codecs.
   - Videos show decoded preview frames before playback, including in the thumbnail strip. Mark multiple columns to compare the same row in vertically split panels; drag the divider to resize. Each panel shows its column name and keeps its own prefix. Thumbnail strips can be expanded individually.
   - Set an optional folder prefix when marking the column, or edit it later via "Set Image Column Prefix...". For example, prefix `/Users/me/media` plus cell `clip.mp4` opens `/Users/me/media/clip.mp4`. Absolute paths are used as-is; prefixes are remembered per file and column.
@@ -367,7 +367,7 @@ python smart_table_quick_analysing_hub.py -h
 
 ## 功能特性
 
-最新版本：[v1.16.12 — 主题配色与换行优化](https://github.com/StellarStar255/stellar_smart_table_quick_analysing_hub/releases/tag/v1.16.12)。
+最新版本：[v1.16.13 — 关闭最后一份文档后保留窗口](https://github.com/StellarStar255/stellar_smart_table_quick_analysing_hub/releases/tag/v1.16.13)。
 
 - **主题配色优化**：六套手动主题采用低饱和背景、柔和表头与选中底色，统一按钮、面板、滚动条和焦点提示；支持标准、圆润、紧凑三种控件皮肤。
 - **单元格内容换行优化**：英文单词和 JSON 字段名按词边界折行，中文正常换行，仅调整显示，不向原始内容插入换行符。
@@ -377,8 +377,8 @@ python smart_table_quick_analysing_hub.py -h
   - 设置时可填写文件夹前缀，也可通过「设置图片列前缀...」修改。例如前缀 `/Users/me/media` 加单元格 `clip.mp4`，即可打开 `/Users/me/media/clip.mp4`。完整路径按原样使用，前缀按文件和列记忆。
 
 ### 📊 文件操作
-- **多个独立窗口**：打开对话框支持多选，也可一次拖入多个文件，每个窗口独立编辑、撤销、筛选和预览。窗口导航列出全部已打开的文件，点击切换或关闭选中的窗口，可通过「悬浮导航 / 内嵌导航」切换模式；隐藏后从「视图 → 窗口导航」重新显示。同一文件重复打开时激活已有窗口。
-  - 内嵌导航在表格左侧独立占位，可拖动分隔条调宽。条目分两行显示文件名和目录，便于区分同名表格；悬停查看完整路径。右上角箭头用于切换悬浮/内嵌或收起，底部关闭按钮只关闭选中的文档窗口。
+- **多个独立窗口**：打开对话框支持多选，也可一次拖入多个文件，每个窗口独立编辑、撤销、筛选和预览。窗口导航列出全部已打开的文件，点击切换或关闭选中的文档，可通过「悬浮导航 / 内嵌导航」切换模式；隐藏后从「视图 → 窗口导航」重新显示。同一文件重复打开时激活已有窗口。
+  - 内嵌导航在表格左侧独立占位，可拖动分隔条调宽。条目分两行显示文件名和目录，便于区分同名表格；悬停查看完整路径。右上角箭头用于切换悬浮/内嵌或收起，底部按钮可关闭选中的文档。关闭最后一份文档后，可在原窗口继续新建或打开文件。
 - **多格式支持**: 打开和保存 .xlsx, .xls, .csv 文件
 - **智能编码**: 自动检测CSV文件编码（UTF-8, GBK, GB2312等）
 - **快速导入导出**: 一键导入/导出CSV文件

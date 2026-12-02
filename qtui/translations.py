@@ -13,7 +13,7 @@ TRANSLATIONS = {
     '显示或隐藏窗口导航（Ctrl+Shift+L；macOS 为 Cmd+Shift+L）': 'Show or hide Window Navigator (Ctrl+Shift+L; Cmd+Shift+L on macOS)',
     '收起导航': 'Hide Navigator',
     '收起导航（可从“视图 → 窗口导航”恢复）': 'Hide navigator (restore from View → Window Navigator)',
-    '关闭选中的窗口': 'Close Selected Window',
+    '关闭选中的文档': 'Close Selected Document',
     '* 表示未保存': '* means unsaved',
     '尚未保存到文件': 'Not saved to a file yet',
     '已打开的表格（* 表示未保存）': 'Open spreadsheets (* means unsaved)',

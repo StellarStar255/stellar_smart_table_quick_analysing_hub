@@ -1166,6 +1166,7 @@ class MainWindow(QMainWindow):
     def __init__(self, initial_file=None, window_manager=None, restore_session=True):
         super().__init__()
         self.window_manager = window_manager
+        self.document_closed = False
         self.setWindowTitle("Smart Table Hub (PyQt)")
         self.resize(1400, 860)
 
@@ -1946,6 +1947,7 @@ class MainWindow(QMainWindow):
         if confirm and not self._check_save_before_discard():
             return
         self._end_onboarding_for_document_change()
+        self.document_closed = False
         cols = [_col_letter(i) for i in range(10)]
         df = pd.DataFrame(np.full((DEFAULT_ROWS, len(cols)), np.nan), columns=cols)
         self.current_file = None
@@ -1981,15 +1983,24 @@ class MainWindow(QMainWindow):
                 pass
 
     def close_file(self):
-        """关闭当前文件回到空白表格，程序保持运行。"""
+        """关闭文档，最后一个窗口保留供新建或打开。"""
+        if self.window_manager and len(self.window_manager.windows) > 1:
+            return self.close()
         if self._flush_preview() is False:
             return False
         if not self._check_save_before_discard():
             return
+        if not self._close_document_analysis():
+            return False
         name = os.path.basename(self.current_file) if self.current_file else None
+        self._save_file_config()
         self._auto_save_timer.stop()
         self._release_excel_file()
+        self._initial_load_timer.stop()
         self.new_file(confirm=False)
+        if self.window_manager:
+            self.document_closed = True
+            self._update_title()
         if name:
             self.update_statusbar(tr("已关闭 {}").format(name))
 
@@ -2046,6 +2057,7 @@ class MainWindow(QMainWindow):
             (kind, excel_file, sheets, active_sheet, df, formulas, colors, marker,
              file_filters) = result
             self._end_onboarding_for_document_change()
+            self.document_closed = False
             self.current_file = path
             self._release_excel_file()
             self._excel_file = excel_file
@@ -2407,6 +2419,11 @@ class MainWindow(QMainWindow):
     # ---------- 修改标记 / 自动保存 ----------
 
     def _update_title(self):
+        if self.current_file or self.model.modified:
+            self.document_closed = False
+        if self.document_closed:
+            self.setWindowTitle("Smart Table Hub (PyQt)")
+            return
         name = os.path.basename(self.current_file) if self.current_file else tr("未命名")
         star = " *" if self.model.modified else ""
         self.setWindowTitle(f"Smart Table Hub (PyQt) - {name}{star}")
@@ -4872,17 +4889,17 @@ class MainWindow(QMainWindow):
 
     # ================= 关闭 =================
 
+    def _close_document_analysis(self):
+        analysis = self._analysis_win
+        return analysis is None or not analysis.isVisible() or analysis.close()
+
     def closeEvent(self, event):
         if self._flush_preview() is False:
             event.ignore()
             return
-        analysis_win = getattr(self, "_analysis_win", None)
-        if analysis_win is not None and analysis_win.isVisible():
-            # 分析窗口里代码还在跑时它会拒绝关闭：主窗口也不能关，
-            # 否则挂在它下面的工作线程随窗口销毁直接崩溃
-            if not analysis_win.close():
-                event.ignore()
-                return
+        if not self._close_document_analysis():
+            event.ignore()
+            return
         if self._check_save_before_discard():
             self.formula_workbench.shutdown()
             self._save_recent()

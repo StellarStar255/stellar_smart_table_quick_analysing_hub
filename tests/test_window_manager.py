@@ -24,7 +24,7 @@ def manager(tmp_path, monkeypatch):
     yield mgr
     for window in list(mgr.windows):
         window.model.modified = False
-        window.close()
+        assert window.close()
     mgr.navigator.close()
     mgr.navigator.deleteLater()
 
@@ -146,10 +146,22 @@ def test_cancelled_save_blocks_close_and_file_close_is_local(manager, files, mon
     assert first in manager.windows
     first.model.modified = False
     first.close_file()
-    assert first.current_file is None
+    assert manager.windows == [second]
     assert second.current_file == files[1]
-    assert len(manager.windows) == 2
-    assert manager.navigator.list.count() == 2
+    assert manager.navigator.list.count() == 1
+    second.navigator_panel.close_button.click()
+    assert manager.windows == [second]
+    assert second.isVisible() and second.current_file is None
+    assert second._excel_file is None
+    assert manager.navigator.list.count() == 0
+    assert not second.navigator_panel.close_button.isEnabled()
+    second.navigator_panel.new_button.click()
+    assert manager.windows == [second]
+    assert manager.navigator.list.count() == 1
+    second.close_file()
+    assert manager.open_file(files[0]) is second
+    assert second.current_file == files[0]
+    assert manager.navigator.list.count() == 1
     assert manager.close_all()
     assert not manager.windows
 
@@ -280,3 +292,66 @@ def test_closed_floating_navigator_reopens_from_any_document_toolbar(manager):
         assert manager.navigator.isVisible()
         assert first.navigator_action.isChecked()
         assert second.navigator_action.isChecked()
+
+
+def test_new_with_pending_preview_in_empty_window_keeps_typed_data(manager, monkeypatch):
+    window = manager.create_window()
+    window.close_file()
+    window.table.setCurrentIndex(window.model.index(1, 0))
+    window.cell_preview_text.setPlainText("pending edit")
+    assert window._preview_save_timer.isActive()
+    prompts = []
+    monkeypatch.setattr(QMessageBox, "question",
+                        lambda *args: prompts.append(args) or QMessageBox.StandardButton.Cancel)
+    window._toolbar_buttons["新建"].click()
+    assert not prompts
+    assert window.model.df.iat[0, 0] == "pending edit"
+    assert len(manager.windows) == manager.navigator.list.count() == 2
+
+
+def test_keep_formula_draft_stops_open_once(manager, files, monkeypatch):
+    window = manager.create_window()
+    window.close_file()
+    window.table.setCurrentIndex(window.model.index(1, 0))
+    window.cell_preview_text.setPlainText("=SUM(")
+    choices = []
+    monkeypatch.setattr(window.formula_workbench, "ask_draft",
+                        lambda text: choices.append(text) or "edit")
+    window.load_file(files[0])
+    assert choices == ["=SUM("]
+    assert window.cell_preview_text.toPlainText() == "=SUM("
+    assert window.current_file is None
+    window._cancel_preview_formula()
+
+
+def test_analysis_closes_with_last_document(manager, files):
+    window = manager.create_window(files[0])
+    window.open_python_analysis()
+    assert window._analysis_win.isVisible()
+    window._toolbar_buttons["关闭文件"].click()
+    assert not window._analysis_win.isVisible()
+    assert window.isVisible() and window.document_closed
+
+
+def test_analysis_refusing_close_preserves_last_document(manager, files, monkeypatch):
+    window = manager.create_window(files[0])
+    window.open_python_analysis()
+    with monkeypatch.context() as patch:
+        patch.setattr(window._analysis_win, "close", lambda: False)
+        window.navigator_panel.close_button.click()
+    assert window.current_file == files[0]
+    assert window._excel_file is not None
+    assert manager.navigator.list.count() == 1
+
+
+def test_failed_reopen_leaves_empty_window_usable(manager, files, tmp_path, monkeypatch):
+    window = manager.create_window(files[0])
+    window.close_file()
+    warnings = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: warnings.append(args))
+    window.load_file(str(tmp_path / "missing.xlsx"))
+    assert warnings
+    assert window.document_closed and window.isVisible()
+    assert manager.navigator.list.count() == 0
+    assert window.load_file(files[1]) is window
+    assert manager.windows == [window] and window.current_file == files[1]

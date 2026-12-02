@@ -118,8 +118,8 @@ class Navigator(QWidget):
         buttons.addWidget(self.new_button, 1)
         self.close_button = QToolButton(self)
         self.close_button.setText("×")
-        self.close_button.setToolTip(tr("关闭选中的窗口"))
-        self.close_button.setAccessibleName(tr("关闭选中的窗口"))
+        self.close_button.setToolTip(tr("关闭选中的文档"))
+        self.close_button.setAccessibleName(tr("关闭选中的文档"))
         self.close_button.clicked.connect(self.close_selected)
         buttons.addWidget(self.close_button)
         layout.addLayout(buttons)
@@ -139,7 +139,7 @@ class Navigator(QWidget):
 
     def refresh(self):
         # Keep rows (and scroll position) when only titles/active markers change.
-        windows = self.manager.windows
+        windows = [w for w in self.manager.windows if not w.document_closed]
         while self.list.count() > len(windows):
             self.list.takeItem(self.list.count() - 1)
         self.count_label.setText(str(len(windows)))
@@ -167,7 +167,7 @@ class Navigator(QWidget):
             return
         menu = QMenu(self)
         window = item.data(Qt.ItemDataRole.UserRole)
-        menu.addAction(tr("关闭窗口"), lambda: window.close())
+        menu.addAction(tr("关闭文件"), window.close_file)
         menu.exec(self.list.viewport().mapToGlobal(pos))
 
     def activate_item(self, item):
@@ -176,7 +176,7 @@ class Navigator(QWidget):
     def close_selected(self):
         item = self.list.currentItem()
         if item:
-            item.data(Qt.ItemDataRole.UserRole).close()
+            item.data(Qt.ItemDataRole.UserRole).close_file()
 
 
 class WindowManager(QObject):
@@ -191,6 +191,18 @@ class WindowManager(QObject):
         self._quitting = False
 
     def create_window(self, path=None, restore_session=False):
+        if self.active_window and self.active_window.document_closed:
+            window = self.active_window
+            # A pending cell or preview edit can turn the empty window into
+            # an unsaved document. Resolve it before deciding to reuse it.
+            if window._flush_preview() is False:
+                return None
+            if window.document_closed:
+                if path:
+                    return self._load_into(window, path)
+                window.new_file(confirm=False)
+                self.activate(window)
+                return window
         from .main_window import MainWindow
         window = MainWindow(window_manager=self, restore_session=restore_session)
         self.windows.append(window)
@@ -233,7 +245,8 @@ class WindowManager(QObject):
             self.activate(existing)
             return existing
         if source in self.windows:
-            source._flush_preview()
+            if source._flush_preview() is False:
+                return None
             if not source.current_file and not source.model.modified:
                 return self._load_into(source, path)
         return self.create_window(path)
