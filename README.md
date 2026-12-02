@@ -41,7 +41,7 @@ python smart_table_quick_analysing_hub.py -h
 
 ## Features
 
-Latest release: [v1.16.13 — Keep the window open after closing the last document](https://github.com/StellarStar255/stellar_smart_table_quick_analysing_hub/releases/tag/v1.16.13).
+Latest release: [v1.16.14 — Keep the window open after closing the last document](https://github.com/StellarStar255/stellar_smart_table_quick_analysing_hub/releases/tag/v1.16.14).
 
 - **Themes and control skins**: View → Appearance offers Follow system plus Deep blue, Night purple, Amber, Midnight, Light and Pink, with muted surfaces, subtle selections and coordinated controls. Combine any theme with Standard, Rounded or Compact controls. Changes apply immediately across document windows and dialogs, and are remembered at restart. Compact mode reduces row spacing while respecting zoom. Formula hints, reference colors and Python syntax adapt to the background; workbook cell fills, data and undo history are preserved. 中文入口：视图 → 外观 → 主题 / 控件皮肤。
 - **Independent spreadsheet windows**: Open several files at once using the file picker, drag and drop, or command-line paths. Each document keeps its own edits, undo history, filters and previews. The Window Navigator lists all open documents; click to switch, close a selected document, or use Float Navigator / Dock Navigator. Reopen a hidden navigator from View → Window Navigator. Opening the same file again activates its existing window.
@@ -367,7 +367,7 @@ python smart_table_quick_analysing_hub.py -h
 
 ## 功能特性
 
-最新版本：[v1.16.13 — 关闭最后一份文档后保留窗口](https://github.com/StellarStar255/stellar_smart_table_quick_analysing_hub/releases/tag/v1.16.13)。
+最新版本：[v1.16.14 — 关闭最后一份文档后保留窗口](https://github.com/StellarStar255/stellar_smart_table_quick_analysing_hub/releases/tag/v1.16.14)。
 
 - **主题配色优化**：六套手动主题采用低饱和背景、柔和表头与选中底色，统一按钮、面板、滚动条和焦点提示；支持标准、圆润、紧凑三种控件皮肤。
 - **单元格内容换行优化**：英文单词和 JSON 字段名按词边界折行，中文正常换行，仅调整显示，不向原始内容插入换行符。
